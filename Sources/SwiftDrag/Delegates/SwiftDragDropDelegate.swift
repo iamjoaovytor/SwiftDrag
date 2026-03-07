@@ -9,8 +9,6 @@
 import SwiftUI
 import UIKit
 
-#if !os(watchOS)
-
 // MARK: - SwiftDragDropDelegate
 
 /// Delegate that handles drop operations for flat lists (SwiftDragView).
@@ -128,5 +126,3 @@ internal struct SwiftDragDropDelegate<Item: SwiftDragItem>: DropDelegate {
         HapticFeedback.play()
     }
 }
-
-#endif

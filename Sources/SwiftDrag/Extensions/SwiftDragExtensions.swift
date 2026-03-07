@@ -50,7 +50,6 @@ extension EnvironmentValues {
 
 // MARK: - Haptic Feedback
 
-#if !os(watchOS)
 import UIKit
 
 /// Shared haptic feedback generator for drag operations
@@ -63,7 +62,6 @@ enum HapticFeedback {
         generator.impactOccurred()
     }
 }
-#endif
 
 // MARK: - Accessibility
 
@@ -93,7 +91,6 @@ internal extension View {
 
 // MARK: - Shared Draggable Item Content
 
-#if !os(watchOS)
 /// Internal view that encapsulates the shared drag interaction pattern
 /// used by both SwiftDragView and SwiftDragSectionedView.
 internal struct SwiftDragItemContent<Card: View, DropIndicator: View, Item: SwiftDragItem>: View {
@@ -158,4 +155,3 @@ internal struct SwiftDragItemContent<Card: View, DropIndicator: View, Item: Swif
         }
     }
 }
-#endif

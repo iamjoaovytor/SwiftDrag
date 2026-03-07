@@ -59,9 +59,6 @@ public struct SwiftDragView<Card: View, DropView: View, Item: SwiftDragItem>: Vi
 
     public var body: some View {
         ForEach(items) { item in
-            #if os(watchOS)
-            card(item)
-            #else
             SwiftDragItemContent(
                 item: item,
                 draggedItems: $draggedItems,
@@ -88,7 +85,6 @@ public struct SwiftDragView<Card: View, DropView: View, Item: SwiftDragItem>: Vi
                     }
                 )
             )
-            #endif
         }
     }
 }

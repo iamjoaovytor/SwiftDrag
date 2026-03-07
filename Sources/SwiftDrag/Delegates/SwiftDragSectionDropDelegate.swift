@@ -9,8 +9,6 @@
 import SwiftUI
 import UIKit
 
-#if !os(watchOS)
-
 // MARK: - SwiftDragSectionDropDelegate
 
 /// Delegate that handles drop operations for sectioned lists (SwiftDragSectionedView).
@@ -202,5 +200,3 @@ internal struct SwiftDragSectionDropDelegate<Section: SwiftDragSection>: DropDel
         HapticFeedback.play()
     }
 }
-
-#endif

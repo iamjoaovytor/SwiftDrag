@@ -5,7 +5,6 @@
 //  Created by iamjoaovytor on 06/03/26.
 //
 
-#if !os(watchOS)
 import SwiftUI
 import UIKit
 
@@ -305,4 +304,3 @@ fileprivate extension UIView {
         }
     }
 }
-#endif

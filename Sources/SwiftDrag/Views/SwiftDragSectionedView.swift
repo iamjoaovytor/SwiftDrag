@@ -72,9 +72,6 @@ public struct SwiftDragSectionedView<Header: View,
 
     public var body: some View {
         ForEach(sections) { section in
-            #if os(watchOS)
-            header(section)
-            #else
             header(section)
                 .onDrop(
                     of: supportedUTTypes,
@@ -94,12 +91,8 @@ public struct SwiftDragSectionedView<Header: View,
                         }
                     )
                 )
-            #endif
 
             ForEach(section.items) { item in
-                #if os(watchOS)
-                card(item)
-                #else
                 SwiftDragItemContent(
                     item: item,
                     draggedItems: $draggedItems,
@@ -128,7 +121,6 @@ public struct SwiftDragSectionedView<Header: View,
                         }
                     )
                 )
-                #endif
             }
         }
     }
