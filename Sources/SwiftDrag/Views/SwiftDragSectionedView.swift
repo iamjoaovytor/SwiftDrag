@@ -71,6 +71,8 @@ public struct SwiftDragSectionedView<Header: View,
     }
 
     public var body: some View {
+        let isDragging = !draggedItems.isEmpty || !draggedButNotMoving.isEmpty
+
         ForEach(sections) { section in
             header(section)
                 .onDrop(
@@ -91,6 +93,33 @@ public struct SwiftDragSectionedView<Header: View,
                         }
                     )
                 )
+                .overlay(alignment: .bottom) {
+                    if section.items.isEmpty && isDragging {
+                        Color.clear
+                            .frame(height: 60)
+                            .frame(maxWidth: .infinity)
+                            .contentShape(Rectangle())
+                            .offset(y: 60)
+                            .onDrop(
+                                of: supportedUTTypes,
+                                delegate: SwiftDragSectionDropDelegate(
+                                    item: nil,
+                                    sectionID: section.id,
+                                    sections: $sections,
+                                    draggedItems: $draggedItems,
+                                    draggedButNotMoving: $draggedButNotMoving,
+                                    onFirstMove: {
+                                        for draggedItem in draggedButNotMoving {
+                                            if !draggedItems.contains(where: { $0.id == draggedItem.id }) {
+                                                draggedItems.append(draggedItem)
+                                            }
+                                        }
+                                        draggedButNotMoving.removeAll()
+                                    }
+                                )
+                            )
+                    }
+                }
 
             ForEach(section.items) { item in
                 SwiftDragItemContent(
