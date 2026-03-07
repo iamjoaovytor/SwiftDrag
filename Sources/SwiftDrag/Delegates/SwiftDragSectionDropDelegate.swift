@@ -70,7 +70,7 @@ internal struct SwiftDragSectionDropDelegate<Section: SwiftDragSection>: DropDel
 
         // Determine target section
         let toSectionIndex: Int
-        if let item, let index = sectionIndex(for: item) {
+        if let item, let index = Reordering.sectionIndex(for: item, in: sections) {
             toSectionIndex = index
         } else if let index = sections.firstIndex(where: { $0.id == sectionID }) {
             toSectionIndex = index
@@ -78,83 +78,17 @@ internal struct SwiftDragSectionDropDelegate<Section: SwiftDragSection>: DropDel
             return
         }
 
-        // Determine target position within section
-        let targetPosition: Int
-        if let item, let index = itemIndex(for: item) {
-            targetPosition = index
-        } else {
-            targetPosition = .zero
-        }
-
-        let isLastItemInSection = item != nil && targetPosition == sections[toSectionIndex].items.count - 1
-        let shouldInsertAfter = isLastItemInSection
-
-        // Get current positions of dragged items in the target section
-        let draggedIndicesInTarget = draggedItems.compactMap { draggedItem -> Int? in
-            guard let section = sectionIndex(for: draggedItem), section == toSectionIndex else {
-                return nil
-            }
-            return itemIndex(for: draggedItem)
-        }.sorted()
-
-        // Check if items are already in the correct position (only for same-section moves)
-        if !draggedIndicesInTarget.isEmpty && draggedIndicesInTarget.count == draggedItems.count {
-            guard let firstDraggedIndexInTarget = draggedIndicesInTarget.first else {
-                return
-            }
-
-            let finalPosition: Int
-            if shouldInsertAfter {
-                finalPosition = targetPosition + 1 - draggedItems.count
-            } else if targetPosition < firstDraggedIndexInTarget {
-                finalPosition = targetPosition
-            } else {
-                finalPosition = targetPosition - draggedItems.count + 1
-            }
-
-            if firstDraggedIndexInTarget == finalPosition &&
-               draggedIndicesInTarget == Array(finalPosition..<finalPosition + draggedItems.count) {
-                return
-            }
-        }
-
         withAnimation(animation) {
-            // 1. Remove all dragged items from their current positions
-            var itemsToMove: [(item: Section.Item, fromSection: Int)] = []
-
-            for draggedItem in draggedItems.reversed() {
-                if let fromSectionIndex = sectionIndex(for: draggedItem),
-                   let fromIndex = itemIndex(for: draggedItem) {
-                    itemsToMove.append((draggedItem, fromSectionIndex))
-                    sections[fromSectionIndex].items.remove(at: fromIndex)
-                }
-            }
-
-            itemsToMove.reverse()
-
-            // 2. Calculate new insertion position
-            let newTargetPosition: Int
-            if shouldInsertAfter {
-                newTargetPosition = sections[toSectionIndex].items.count
-            } else if let item, let newIndex = itemIndex(for: item) {
-                var position = newIndex
-                if !draggedIndicesInTarget.isEmpty,
-                   let firstDraggedIndexInTarget = draggedIndicesInTarget.first,
-                   targetPosition > firstDraggedIndexInTarget {
-                    position += 1
-                }
-                newTargetPosition = position
-            } else {
-                newTargetPosition = 0
-            }
-
-            // 3. Insert all items at the new position
-            for (offset, (draggedItem, _)) in itemsToMove.enumerated() {
-                sections[toSectionIndex].items.insert(draggedItem, at: newTargetPosition + offset)
+            let moved = Reordering.reorderSectionedList(
+                target: item,
+                toSectionIndex: toSectionIndex,
+                sections: &sections,
+                draggedItems: draggedItems
+            )
+            if moved {
+                playHaptic()
             }
         }
-
-        playHaptic()
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
@@ -164,7 +98,7 @@ internal struct SwiftDragSectionDropDelegate<Section: SwiftDragSection>: DropDel
     func validateDrop(info: DropInfo) -> Bool {
         if item == nil {
             // Dropping on section header - check if item is in same section
-            let sectionIndices = Set(draggedItems.compactMap { sectionIndex(for: $0) })
+            let sectionIndices = Set(draggedItems.compactMap { Reordering.sectionIndex(for: $0, in: sections) })
             if sectionIndices.count == 1,
                let sectionIndex = sectionIndices.first,
                sections[sectionIndex].id == sectionID {
@@ -178,23 +112,6 @@ internal struct SwiftDragSectionDropDelegate<Section: SwiftDragSection>: DropDel
     }
 
     // MARK: Helper Methods
-
-    /// Finds the section index containing the given item
-    private func sectionIndex(for item: Section.Item) -> Int? {
-        sections.firstIndex(where: { section in
-            section.items.contains { $0.id == item.id }
-        })
-    }
-
-    /// Finds the item index within its section
-    private func itemIndex(for item: Section.Item) -> Int? {
-        for section in sections {
-            if let index = section.items.firstIndex(where: { $0.id == item.id }) {
-                return index
-            }
-        }
-        return nil
-    }
 
     private func playHaptic() {
         HapticFeedback.play()

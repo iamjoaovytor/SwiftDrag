@@ -59,13 +59,15 @@ struct DraggableView<Preview: View, DropView: View>: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> DraggableUIView {
-        guard let uiPreview = UIHostingController(rootView: preview()).view else {
+        let previewHC = UIHostingController(rootView: preview())
+        guard let uiPreview = previewHC.view else {
             assertionFailure("Failed to create preview view")
             return DraggableUIView(preview: UIView(), dropView: UIView(), itemProvider: itemProvider)
         }
         uiPreview.backgroundColor = .clear
 
-        guard let uiDropView = UIHostingController(rootView: dropView()).view else {
+        let dropViewHC = UIHostingController(rootView: dropView())
+        guard let uiDropView = dropViewHC.view else {
             assertionFailure("Failed to create drop view")
             return DraggableUIView(preview: uiPreview, dropView: UIView(), itemProvider: itemProvider)
         }
@@ -74,6 +76,8 @@ struct DraggableView<Preview: View, DropView: View>: UIViewRepresentable {
         let draggableView = DraggableUIView(
             preview: uiPreview,
             dropView: uiDropView,
+            previewHostingController: previewHC,
+            dropViewHostingController: dropViewHC,
             itemProvider: itemProvider,
             onDragWillBegin: onDragWillBegin,
             onDragDidLift: onDragDidLift,
@@ -97,6 +101,8 @@ extension DraggableView {
         var dragRestoreDelay: TimeInterval = 0.2
         private let previewView: UIView
         private let dropIndicatorView: UIView
+        private let previewHostingController: AnyObject?
+        private let dropViewHostingController: AnyObject?
         private let itemProvider: () -> NSItemProvider
         private let onDragWillBegin: (() -> Void)?
         private let onDragDidLift: (() -> Void)?
@@ -104,10 +110,11 @@ extension DraggableView {
         private let onDragDidCancel: (() -> Void)?
         private var hasRestored = false
 
-
         init(
             preview: UIView,
             dropView: UIView,
+            previewHostingController: AnyObject? = nil,
+            dropViewHostingController: AnyObject? = nil,
             itemProvider: @escaping () -> NSItemProvider,
             onDragWillBegin: (() -> Void)? = nil,
             onDragDidLift: (() -> Void)? = nil,
@@ -116,6 +123,8 @@ extension DraggableView {
         ) {
             self.previewView = preview
             self.dropIndicatorView = dropView
+            self.previewHostingController = previewHostingController
+            self.dropViewHostingController = dropViewHostingController
             self.itemProvider = itemProvider
             self.onDragWillBegin = onDragWillBegin
             self.onDragDidLift = onDragDidLift
@@ -165,6 +174,7 @@ extension DraggableView {
             itemsForAddingTo session: any UIDragSession,
             withTouchAt point: CGPoint
         ) -> [UIDragItem] {
+            hasRestored = false
             onDragWillBegin?()
             let itemProvider = self.itemProvider()
             return [UIDragItem(itemProvider: itemProvider)]

@@ -17,5 +17,9 @@ let package = Package(
         .target(
             name: "SwiftDrag"
         ),
+        .testTarget(
+            name: "SwiftDragTests",
+            dependencies: ["SwiftDrag"]
+        ),
     ]
 )

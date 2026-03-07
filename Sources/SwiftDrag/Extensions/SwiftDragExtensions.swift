@@ -53,6 +53,7 @@ extension EnvironmentValues {
 import UIKit
 
 /// Shared haptic feedback generator for drag operations
+@MainActor
 enum HapticFeedback {
     private static let generator = UIImpactFeedbackGenerator(style: .rigid)
 
