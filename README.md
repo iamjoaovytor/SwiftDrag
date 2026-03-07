@@ -29,6 +29,12 @@ dependencies: [
 ]
 ```
 
+## Demo
+
+| Flat List | Sectioned List |
+|:-:|:-:|
+| ![Flat list drag and drop](Assets/flat-list.gif) | ![Sectioned list drag and drop](Assets/sectioned-list.gif) |
+
 ## Quick Start
 
 ### 1. Define your model
