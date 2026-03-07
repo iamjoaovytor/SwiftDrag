@@ -131,6 +131,10 @@ var body: some View {
 }
 ```
 
+## Full Example
+
+Check out [`Examples/SwiftDragExample.swift`](Examples/SwiftDragExample.swift) for a ready-to-run demo with both flat and sectioned lists. Just copy it into your project.
+
 ## Configuration
 
 ```swift
