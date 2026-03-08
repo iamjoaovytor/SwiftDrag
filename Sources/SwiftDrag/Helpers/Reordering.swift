@@ -80,7 +80,8 @@ enum Reordering {
     ) -> Bool {
         let targetPosition: Int
         if let target {
-            guard let index = itemIndex(for: target, in: sections) else { return false }
+            guard let index = itemIndex(for: target, in: sections),
+                  !draggedItems.contains(where: { $0.id == target.id }) else { return false }
             targetPosition = index
         } else {
             targetPosition = 0

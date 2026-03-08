@@ -493,6 +493,27 @@ struct SectionedListReorderingTests {
         #expect(Reordering.sectionIndex(for: unknown, in: sections) == nil)
     }
 
+    @Test("Returns false when target is a dragged item in section")
+    func returnsFalseWhenTargetIsDraggedInSection() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+
+        var sections = [
+            TestSection("S1", items: [a, b, c]),
+        ]
+
+        let moved = Reordering.reorderSectionedList(
+            target: b,
+            toSectionIndex: 0,
+            sections: &sections,
+            draggedItems: [b, c]
+        )
+
+        #expect(!moved)
+        #expect(sections[0].items.map(\.title) == ["A", "B", "C"])
+    }
+
     @Test("Item index helper finds correct index within section")
     func itemIndexHelper() {
         let a = TestItem("A")

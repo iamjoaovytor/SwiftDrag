@@ -92,7 +92,7 @@ internal struct SwiftDragSectionDropDelegate<Section: SwiftDragSection>: DropDel
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
-        DropProposal(operation: .cancel)
+        DropProposal(operation: .move)
     }
 
     func validateDrop(info: DropInfo) -> Bool {

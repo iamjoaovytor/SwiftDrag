@@ -75,7 +75,7 @@ internal struct SwiftDragDropDelegate<Item: SwiftDragItem>: DropDelegate {
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
-        DropProposal(operation: .cancel)
+        DropProposal(operation: .move)
     }
 
     // MARK: Helper Methods

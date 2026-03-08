@@ -19,7 +19,7 @@ private struct DragRestoreDelayKey: EnvironmentKey {
 }
 
 private struct DragSupportedUTTypesKey: EnvironmentKey {
-    static let defaultValue: [UTType] = []
+    static let defaultValue: [UTType] = [.data]
 }
 
 // MARK: - EnvironmentValues Extension
@@ -41,7 +41,7 @@ extension EnvironmentValues {
 
     /// The UTTypes supported for drop operations.
     /// Set using `.environment(\.dragSupportedUTTypes, [.text, .url])`
-    /// Empty array (default) accepts internal drags only.
+    /// Defaults to `[.data]` which accepts any data-based drag.
     public var dragSupportedUTTypes: [UTType] {
         get { self[DragSupportedUTTypesKey.self] }
         set { self[DragSupportedUTTypesKey.self] = newValue }
@@ -57,9 +57,13 @@ import UIKit
 enum HapticFeedback {
     private static let generator = UIImpactFeedbackGenerator(style: .rigid)
 
-    static func play() {
+    static func prepare() {
         guard !UIAccessibility.isReduceMotionEnabled else { return }
         generator.prepare()
+    }
+
+    static func play() {
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
         generator.impactOccurred()
     }
 }
@@ -126,6 +130,7 @@ internal struct SwiftDragItemContent<Card: View, DropIndicator: View, Item: Swif
                                 }
                             },
                             onDragDidLift: {
+                                HapticFeedback.prepare()
                                 if !draggedItems.isEmpty {
                                     if !draggedItems.contains(where: { $0.id == item.id }) {
                                         draggedItems.append(item)
