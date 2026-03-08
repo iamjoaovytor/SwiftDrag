@@ -294,10 +294,6 @@ extension DraggableView {
                 self.previewView.alpha = 1
                 self.hasRestored = true
             }
-
-            // Safety net: ensure SwiftUI state is cleaned up
-            // even if willEndWith/willAnimateCancelWith didn't fire
-            onDragDidCancel?()
         }
 
         func dragInteraction(
