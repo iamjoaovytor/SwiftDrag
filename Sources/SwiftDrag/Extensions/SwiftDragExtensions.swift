@@ -120,6 +120,13 @@ internal struct SwiftDragItemContent<Card: View, DropIndicator: View, Item: Swif
                             dropView: { dropIndicator(item) },
                             itemProvider: { item.getItemProvider() },
                             onDragWillBegin: {
+                                // New drag session: clear any stale state
+                                draggedItems.removeAll()
+                                draggedButNotMoving.removeAll()
+                            },
+                            onDragDidLift: {
+                                HapticFeedback.prepare()
+                                // Multi-item: promote previously lifted items
                                 if !draggedButNotMoving.isEmpty {
                                     for existing in draggedButNotMoving {
                                         if !draggedItems.contains(where: { $0.id == existing.id }) {
@@ -127,18 +134,16 @@ internal struct SwiftDragItemContent<Card: View, DropIndicator: View, Item: Swif
                                         }
                                     }
                                     draggedButNotMoving.removeAll()
-                                }
-                            },
-                            onDragDidLift: {
-                                HapticFeedback.prepare()
-                                if !draggedItems.isEmpty {
+                                    if !draggedItems.contains(where: { $0.id == item.id }) {
+                                        draggedItems.append(item)
+                                    }
+                                } else if !draggedItems.isEmpty {
                                     if !draggedItems.contains(where: { $0.id == item.id }) {
                                         draggedItems.append(item)
                                     }
                                 } else {
-                                    if !draggedButNotMoving.contains(where: { $0.id == item.id }) {
-                                        draggedButNotMoving.append(item)
-                                    }
+                                    // First item lifted
+                                    draggedButNotMoving.append(item)
                                 }
                             },
                             onDragWillEnd: {
