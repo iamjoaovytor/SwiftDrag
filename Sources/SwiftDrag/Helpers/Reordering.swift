@@ -17,7 +17,8 @@ enum Reordering {
         items: inout [Item],
         draggedItems: [Item]
     ) -> Bool {
-        guard let targetIndex = items.firstIndex(where: { $0.id == target.id }) else {
+        guard let targetIndex = items.firstIndex(where: { $0.id == target.id }),
+              !draggedItems.contains(where: { $0.id == target.id }) else {
             return false
         }
 

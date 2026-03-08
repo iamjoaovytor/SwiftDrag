@@ -117,6 +117,11 @@ internal struct SwiftDragItemContent<Card: View, DropIndicator: View, Item: Swif
                             itemProvider: { item.getItemProvider() },
                             onDragWillBegin: {
                                 if !draggedButNotMoving.isEmpty {
+                                    for existing in draggedButNotMoving {
+                                        if !draggedItems.contains(where: { $0.id == existing.id }) {
+                                            draggedItems.append(existing)
+                                        }
+                                    }
                                     draggedButNotMoving.removeAll()
                                 }
                             },

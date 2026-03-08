@@ -146,6 +146,92 @@ struct FlatListReorderingTests {
 
         #expect(items.map(\.title) == ["C", "A", "B"])
     }
+
+    @Test("Returns false when target is a dragged item")
+    func returnsFalseWhenTargetIsDragged() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+
+        var items = [a, b, c]
+
+        let moved = Reordering.reorderFlatList(target: b, items: &items, draggedItems: [b, c])
+
+        #expect(!moved)
+        #expect(items.map(\.title) == ["A", "B", "C"])
+    }
+
+    @Test("Move non-contiguous items forward")
+    func moveNonContiguousItemsForward() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+        let d = TestItem("D")
+        let e = TestItem("E")
+
+        var items = [a, b, c, d, e]
+
+        // Drag A and C (non-contiguous) to E
+        Reordering.reorderFlatList(target: e, items: &items, draggedItems: [a, c])
+
+        #expect(items.map(\.title) == ["B", "D", "E", "A", "C"])
+    }
+
+    @Test("Move non-contiguous items backward")
+    func moveNonContiguousItemsBackward() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+        let d = TestItem("D")
+        let e = TestItem("E")
+
+        var items = [a, b, c, d, e]
+
+        // Drag C and E (non-contiguous) to A
+        Reordering.reorderFlatList(target: a, items: &items, draggedItems: [c, e])
+
+        #expect(items.map(\.title) == ["C", "E", "A", "B", "D"])
+    }
+
+    @Test("Move single item to adjacent position forward")
+    func moveSingleItemAdjacentForward() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+
+        var items = [a, b, c]
+
+        Reordering.reorderFlatList(target: b, items: &items, draggedItems: [a])
+
+        #expect(items.map(\.title) == ["B", "A", "C"])
+    }
+
+    @Test("Move single item to adjacent position backward")
+    func moveSingleItemAdjacentBackward() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+
+        var items = [a, b, c]
+
+        Reordering.reorderFlatList(target: b, items: &items, draggedItems: [c])
+
+        #expect(items.map(\.title) == ["A", "C", "B"])
+    }
+
+    @Test("Two-item list swap")
+    func twoItemListSwap() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+
+        var items = [a, b]
+
+        Reordering.reorderFlatList(target: b, items: &items, draggedItems: [a])
+        #expect(items.map(\.title) == ["B", "A"])
+
+        Reordering.reorderFlatList(target: b, items: &items, draggedItems: [a])
+        #expect(items.map(\.title) == ["A", "B"])
+    }
 }
 
 // MARK: - Sectioned List Reordering Tests
@@ -280,5 +366,149 @@ struct SectionedListReorderingTests {
 
         #expect(!moved)
         #expect(sections[0].items.map(\.title) == ["A", "B"])
+    }
+
+    @Test("Move item to last position within same section")
+    func moveToLastPositionInSection() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+
+        var sections = [
+            TestSection("S1", items: [a, b, c]),
+        ]
+
+        Reordering.reorderSectionedList(
+            target: c,
+            toSectionIndex: 0,
+            sections: &sections,
+            draggedItems: [a]
+        )
+
+        #expect(sections[0].items.map(\.title) == ["B", "C", "A"])
+    }
+
+    @Test("Move items from different sections to a third section")
+    func moveFromDifferentSectionsToThird() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+
+        var sections = [
+            TestSection("S1", items: [a]),
+            TestSection("S2", items: [b]),
+            TestSection("S3", items: [c]),
+        ]
+
+        Reordering.reorderSectionedList(
+            target: c,
+            toSectionIndex: 2,
+            sections: &sections,
+            draggedItems: [a, b]
+        )
+
+        #expect(sections[0].items.isEmpty)
+        #expect(sections[1].items.isEmpty)
+        #expect(sections[2].items.map(\.title) == ["C", "A", "B"])
+    }
+
+    @Test("Move item backward within same section")
+    func moveBackwardWithinSection() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+
+        var sections = [
+            TestSection("S1", items: [a, b, c]),
+        ]
+
+        Reordering.reorderSectionedList(
+            target: a,
+            toSectionIndex: 0,
+            sections: &sections,
+            draggedItems: [c]
+        )
+
+        #expect(sections[0].items.map(\.title) == ["C", "A", "B"])
+    }
+
+    @Test("Move to empty section via nil target")
+    func moveToEmptySectionNilTarget() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+
+        var sections = [
+            TestSection("S1", items: [a, b]),
+            TestSection("S2", items: []),
+        ]
+
+        Reordering.reorderSectionedList(
+            target: nil,
+            toSectionIndex: 1,
+            sections: &sections,
+            draggedItems: [a, b]
+        )
+
+        #expect(sections[0].items.isEmpty)
+        #expect(sections[1].items.map(\.title) == ["A", "B"])
+    }
+
+    @Test("Move multiple items within section preserves relative order")
+    func moveMultiplePreservesOrder() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+        let d = TestItem("D")
+        let e = TestItem("E")
+
+        var sections = [
+            TestSection("S1", items: [a, b, c, d, e]),
+        ]
+
+        // Drag A and B to D's position
+        Reordering.reorderSectionedList(
+            target: d,
+            toSectionIndex: 0,
+            sections: &sections,
+            draggedItems: [a, b]
+        )
+
+        #expect(sections[0].items.map(\.title) == ["C", "D", "A", "B", "E"])
+    }
+
+    @Test("Section helper finds correct section index")
+    func sectionIndexHelper() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+
+        let sections = [
+            TestSection("S1", items: [a]),
+            TestSection("S2", items: [b]),
+        ]
+
+        #expect(Reordering.sectionIndex(for: a, in: sections) == 0)
+        #expect(Reordering.sectionIndex(for: b, in: sections) == 1)
+
+        let unknown = TestItem("X")
+        #expect(Reordering.sectionIndex(for: unknown, in: sections) == nil)
+    }
+
+    @Test("Item index helper finds correct index within section")
+    func itemIndexHelper() {
+        let a = TestItem("A")
+        let b = TestItem("B")
+        let c = TestItem("C")
+
+        let sections = [
+            TestSection("S1", items: [a, b]),
+            TestSection("S2", items: [c]),
+        ]
+
+        #expect(Reordering.itemIndex(for: a, in: sections) == 0)
+        #expect(Reordering.itemIndex(for: b, in: sections) == 1)
+        #expect(Reordering.itemIndex(for: c, in: sections) == 0)
+
+        let unknown = TestItem("X")
+        #expect(Reordering.itemIndex(for: unknown, in: sections) == nil)
     }
 }
