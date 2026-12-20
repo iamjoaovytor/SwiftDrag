@@ -92,6 +92,15 @@ struct DraggableView<Preview: View, DropView: View>: UIViewRepresentable {
     func updateUIView(_ uiView: DraggableUIView, context: Context) {
         uiView.dragPreviewCornerRadius = dragPreviewCornerRadius
         uiView.dragRestoreDelay = dragRestoreDelay
+        uiView.update(
+            preview: preview(),
+            dropView: dropView(),
+            itemProvider: itemProvider,
+            onDragWillBegin: onDragWillBegin,
+            onDragDidLift: onDragDidLift,
+            onDragWillEnd: onDragWillEnd,
+            onDragDidCancel: onDragDidCancel
+        )
     }
 }
 
@@ -101,20 +110,20 @@ extension DraggableView {
         var dragRestoreDelay: TimeInterval = 0.2
         private let previewView: UIView
         private let dropIndicatorView: UIView
-        private let previewHostingController: AnyObject?
-        private let dropViewHostingController: AnyObject?
-        private let itemProvider: () -> NSItemProvider
-        private let onDragWillBegin: (() -> Void)?
-        private let onDragDidLift: (() -> Void)?
-        private let onDragWillEnd: (() -> Void)?
-        private let onDragDidCancel: (() -> Void)?
+        let previewHostingController: UIHostingController<Preview>?
+        let dropViewHostingController: UIHostingController<DropView>?
+        private var itemProvider: () -> NSItemProvider
+        private var onDragWillBegin: (() -> Void)?
+        private var onDragDidLift: (() -> Void)?
+        private var onDragWillEnd: (() -> Void)?
+        private var onDragDidCancel: (() -> Void)?
         private var hasRestored = false
 
         init(
             preview: UIView,
             dropView: UIView,
-            previewHostingController: AnyObject? = nil,
-            dropViewHostingController: AnyObject? = nil,
+            previewHostingController: UIHostingController<Preview>? = nil,
+            dropViewHostingController: UIHostingController<DropView>? = nil,
             itemProvider: @escaping () -> NSItemProvider,
             onDragWillBegin: (() -> Void)? = nil,
             onDragDidLift: (() -> Void)? = nil,
@@ -157,6 +166,24 @@ extension DraggableView {
 
         required init?(coder: NSCoder) {
             fatalError("init(coder:) has not been implemented")
+        }
+
+        func update(
+            preview: Preview,
+            dropView: DropView,
+            itemProvider: @escaping () -> NSItemProvider,
+            onDragWillBegin: (() -> Void)?,
+            onDragDidLift: (() -> Void)?,
+            onDragWillEnd: (() -> Void)?,
+            onDragDidCancel: (() -> Void)?
+        ) {
+            previewHostingController?.rootView = preview
+            dropViewHostingController?.rootView = dropView
+            self.itemProvider = itemProvider
+            self.onDragWillBegin = onDragWillBegin
+            self.onDragDidLift = onDragDidLift
+            self.onDragWillEnd = onDragWillEnd
+            self.onDragDidCancel = onDragDidCancel
         }
 
         func dragInteraction(
